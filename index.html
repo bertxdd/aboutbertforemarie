@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f6f1" />
+    <title>Bert — personal space</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --canvas: #f8f6f1;
+        --ink: #292532;
+        --muted: #847e8d;
+        --lilac: #aa96cb;
+        --lilac-deep: #7d679d;
+        --lilac-wash: #eee8f5;
+        --line: rgba(125, 103, 157, 0.2);
+        --white: #fffdfb;
+        --shadow: 0 22px 50px rgba(67, 45, 93, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background-color: var(--canvas);
+        background-image:
+          linear-gradient(118deg, rgba(170, 150, 203, 0.13), transparent 31%),
+          linear-gradient(298deg, rgba(157, 195, 230, 0.11), transparent 34%),
+          linear-gradient(42deg, rgba(242, 181, 212, 0.1), transparent 29%),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0,
+            transparent 79px,
+            rgba(125, 103, 157, 0.028) 80px,
+            transparent 81px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0,
+            transparent 79px,
+            rgba(125, 103, 157, 0.022) 80px,
+            transparent 81px
+          );
+        font-family: "DM Sans", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.28;
+        background-image: radial-gradient(
+          rgba(125, 103, 157, 0.16) 0.7px,
+          transparent 0.7px
+        );
+        background-size: 19px 19px;
+        mask-image: linear-gradient(to bottom, black, transparent 80%);
+      }
+
+      .petal-field {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+        contain: layout paint;
+      }
+      .petal {
+        position: absolute;
+        top: -24px;
+        width: 10px;
+        height: 15px;
+        border-radius: 100% 0 100% 0;
+        background: rgba(235, 169, 202, 0.48);
+        opacity: 0.84;
+        backface-visibility: hidden;
+        will-change: transform;
+        animation: petalFall 20s linear infinite, petalSway 6s ease-in-out infinite alternate;
+      }
+      .petal:nth-child(2n) {
+        width: 7px;
+        height: 11px;
+        background: rgba(190, 166, 218, 0.4);
+        animation-duration: 21s;
+      }
+      .petal:nth-child(3n) {
+        width: 12px;
+        height: 17px;
+        background: rgba(248, 198, 218, 0.42);
+        animation-duration: 24s;
+      }
+      .petal:nth-child(4n) {
+        animation-duration: 28s;
+      }
+      .petal:nth-child(5n) {
+        animation-duration: 20s;
+      }
+      .modal-open .petal {
+        animation-play-state: paused;
+      }
+      .page-shell {
+        z-index: 1;
+      }
+
+      .page-shell {
+        width: min(1120px, calc(100% - 48px));
+        margin: 0 auto;
+        position: relative;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 31px 0;
+        animation: rise 0.75s ease both;
+      }
+      .wordmark {
+        color: var(--ink);
+        font-family: Manrope, sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+      }
+      .header-mark {
+        width: 34px;
+        height: 1px;
+        background: var(--lilac);
+        opacity: 0.7;
+        animation: linePulse 4s ease-in-out infinite;
+      }
+
+      .hero {
+        padding: clamp(78px, 13vw, 150px) 0 clamp(80px, 11vw, 124px);
+        animation: rise 0.8s 0.08s ease both;
+      }
+      .eyebrow {
+        color: var(--lilac-deep);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+      }
+      h1 {
+        max-width: 620px;
+        margin: 22px 0 0;
+        font-family: Manrope, sans-serif;
+        font-size: clamp(2.5rem, 6vw, 5rem);
+        font-weight: 600;
+        letter-spacing: -0.075em;
+        line-height: 0.98;
+      }
+      .hero-copy {
+        max-width: 360px;
+        margin: 27px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.7;
+      }
+
+      .feed-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .feed-heading h2 {
+        margin: 0;
+        font-family: Manrope, sans-serif;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .feed-heading span {
+        color: var(--muted);
+        font-size: 0.72rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        padding-bottom: 100px;
+      }
+      .card {
+        position: relative;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 21px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--ink);
+        background: rgba(255, 253, 251, 0.67);
+        cursor: pointer;
+        text-align: left;
+        transition:
+          transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.45s ease,
+          border-color 0.45s ease,
+          background 0.45s ease;
+        animation: rise 0.7s ease both;
+      }
+      .card:nth-child(2) {
+        animation-delay: 0.06s;
+      }
+      .card:nth-child(3) {
+        animation-delay: 0.12s;
+      }
+      .card:nth-child(4) {
+        animation-delay: 0.18s;
+      }
+      .card:nth-child(5) {
+        animation-delay: 0.24s;
+      }
+      .card:nth-child(6) {
+        animation-delay: 0.3s;
+      }
+      .card:nth-child(7) {
+        animation-delay: 0.36s;
+      }
+      .card:nth-child(8) {
+        animation-delay: 0.42s;
+      }
+      .card:hover,
+      .card:focus-visible {
+        transform: translateY(-7px);
+        border-color: rgba(125, 103, 157, 0.48);
+        background: var(--white);
+        box-shadow: var(--shadow);
+        outline: none;
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        right: -25px;
+        bottom: -28px;
+        border-radius: 50%;
+        background: var(--lilac-wash);
+        transition: transform 0.5s ease;
+      }
+      .card:hover::after {
+        transform: scale(1.45);
+      }
+      .card-number {
+        color: var(--lilac-deep);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+      }
+      .card-title {
+        position: relative;
+        z-index: 1;
+        max-width: 150px;
+        font-family: Manrope, sans-serif;
+        font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+      .card-arrow {
+        position: relative;
+        z-index: 1;
+        align-self: flex-end;
+        color: var(--lilac-deep);
+        font-size: 1.1rem;
+        transition: transform 0.3s ease;
+      }
+      .card:hover .card-arrow {
+        transform: translate(3px, -3px);
+      }
+      footer {
+        padding: 24px 0 34px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 22px;
+        background: rgba(45, 37, 52, 0.22);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.35s ease,
+          visibility 0.35s ease;
+        backdrop-filter: blur(7px);
+      }
+      .modal.is-open {
+        opacity: 1;
+        visibility: visible;
+      }
+      .modal-panel {
+        position: relative;
+        width: min(760px, 100%);
+        max-height: min(730px, calc(100vh - 44px));
+        overflow: auto;
+        padding: clamp(24px, 4vw, 42px);
+        border: 1px solid rgba(125, 103, 157, 0.25);
+        border-radius: 8px;
+        background: var(--white);
+        box-shadow: 0 30px 80px rgba(47, 31, 65, 0.2);
+        transform: translateY(18px) scale(0.98);
+        transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .modal.is-open .modal-panel {
+        transform: translateY(0) scale(1);
+      }
+      .close {
+        position: absolute;
+        top: 18px;
+        right: 20px;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        color: var(--lilac-deep);
+        background: var(--lilac-wash);
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.15rem;
+        line-height: 1;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+      .close:hover {
+        background: #e2d7ee;
+        transform: rotate(90deg);
+      }
+      .modal-kicker {
+        color: var(--lilac-deep);
+        font-size: 0.67rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .modal h2 {
+        margin: 9px 0 25px;
+        font-family: Manrope, sans-serif;
+        font-size: clamp(1.65rem, 4vw, 2.45rem);
+        letter-spacing: -0.07em;
+        line-height: 1;
+      }
+      .fragment-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .fragment-list li {
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        color: #5d5665;
+        background: #fbf9fd;
+        font-size: 0.78rem;
+      }
+      .image-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+      .image-grid figure {
+        min-width: 0;
+        margin: 0;
+        display: grid;
+        align-content: start;
+      }
+      .image-grid img {
+        display: block;
+        width: 100%;
+        height: clamp(180px, 22vw, 220px);
+        aspect-ratio: auto;
+        object-fit: contain;
+        border-radius: 4px;
+        background: transparent;
+      }
+      .placeholder-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        align-items: start;
+        margin-bottom: 20px;
+      }
+      .picture-placeholder {
+        display: grid;
+        width: 100%;
+        height: clamp(180px, 22vw, 220px);
+        aspect-ratio: auto;
+        place-items: center;
+        padding: 12px;
+        border: 1px dashed rgba(125, 103, 157, 0.45);
+        border-radius: 4px;
+        color: var(--lilac-deep);
+        background: linear-gradient(135deg, #f8f3fb, #eee8f5);
+        font-size: 0.7rem;
+        text-align: center;
+        object-fit: contain;
+      }
+      .image-grid img.picture-placeholder {
+        object-fit: contain;
+      }
+      .image-grid img.picture-placeholder[src="data:,"] {
+        background: linear-gradient(135deg, #f8f3fb, #eee8f5);
+      }
+      .picture-placeholder:not([src="data:,"]) {
+        display: block;
+        aspect-ratio: auto;
+        height: clamp(180px, 22vw, 220px);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        object-fit: initial;
+      }
+      .poster-placeholder { aspect-ratio: auto; }
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+      .swatch {
+        min-width: 0;
+        aspect-ratio: 0.8;
+        display: flex;
+        align-items: flex-end;
+        padding: 9px;
+        border: 1px solid rgba(41, 37, 50, 0.12);
+        border-radius: 4px;
+        color: var(--ink);
+        font-size: 0.68rem;
+        font-weight: 600;
+      }
+      .swatch.dark { color: var(--white); }
+      .image-grid figcaption {
+        margin-top: 8px;
+        min-height: 2.6em;
+        color: var(--muted);
+        font-size: 0.72rem;
+        line-height: 1.3;
+      }
+      .poster-grid img,
+      .track-grid .picture-placeholder {
+        aspect-ratio: auto;
+      }
+      .track-list {
+        display: grid;
+        gap: 8px;
+      }
+      .track {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.82rem;
+      }
+      .track small {
+        color: var(--muted);
+      }
+      .modal-note {
+        max-width: 90%;
+        margin: 18px auto 24px;
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.5;
+        text-align: center;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes linePulse {
+        0%, 100% { transform: scaleX(0.7); opacity: 0.45; }
+        50% { transform: scaleX(1); opacity: 0.9; }
+      }
+      @keyframes petalFall {
+        from { translate: 0 -30px; }
+        to { translate: 0 112vh; }
+      }
+      @keyframes petalSway {
+        from { transform: translateX(-45px) rotate(0deg); }
+        to { transform: translateX(45px) rotate(200deg); }
+      }
+      @media (max-width: 780px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+        .card {
+          padding: 16px;
+        }
+      }
+      @media (max-width: 480px) {
+        .page-shell {
+          width: min(100% - 32px, 1120px);
+        }
+        header {
+          padding: 22px 0;
+        }
+        .hero {
+          padding-top: 82px;
+        }
+        .hero-copy {
+          font-size: 0.85rem;
+        }
+        .grid {
+          gap: 10px;
+        }
+        .image-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .placeholder-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .swatch-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .modal {
+          padding: 12px;
+        }
+        .modal-panel {
+          max-height: calc(100vh - 24px);
+          padding: 25px 20px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .card,
+        .modal,
+        .modal-panel,
+        .close {
+          transition-duration: 0.01ms;
+        }
+        header,
+        .hero,
+        .card {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="petal-field" aria-hidden="true"></div>
+    <div class="page-shell">
+      <header>
+        <div class="wordmark">Hi Emarie! :D</div>
+        <div class="header-mark" aria-hidden="true"></div>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="eyebrow">
+            Here's a small compilation for you to know more about me <3
+          </div>
+          <h1>Welcome to my space.</h1>
+          <p class="hero-copy">
+            These are the few things I like, places I want to go, and details
+            that make up who I am.
+          </p>
+        </section>
+        <section aria-labelledby="feed-title">
+          <div class="feed-heading">
+            <h2 id="feed-title">all about me!</h2>
+            <span>10 notes</span>
+          </div>
+          <div class="grid" id="card-grid"></div>
+        </section>
+      </main>
+      <footer>Made just for you :D</footer>
+    </div>
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-panel" role="document">
+        <button
+          class="close"
+          id="close-modal"
+          type="button"
+          aria-label="Close popup"
+        >
+          &times;
+        </button>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+    <script>
+      const petalField = document.querySelector(".petal-field");
+      for (let index = 0; index < 50; index += 1) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = `${2 + ((index * 37) % 96)}%`;
+        const fall = 18 + (index % 7) * 2;
+        const sway = 5 + (index % 5);
+        petal.style.animationDuration = `${fall}s, ${sway}s`;
+        petal.style.animationDelay = `${-(index * 1.7)}s, ${-(index * 0.9)}s`;
+        petalField.appendChild(petal);
+      }
+      const cards = [
+        {
+          title: "Likes",
+          content: `<div class="modal-kicker">01 / Likes</div><h2 id="modal-title">Likes</h2><ul class="fragment-list"><li>rain</li><li>sky</li><li>sunset / sunrise</li><li>stars</li><li>tambay</li><li>ukay</li><li>yapping / chismis</li><li>sleeping</li><li>walks</li><li>playing</li><li>reading manhwa / manga</li><li>bonding with friends miski wala may gina himo basta upod sila LMAO</li><li>lowkeyyy sponty plans</li><li>fitcheck! i love fits sm</li><li>you.. ;)</li></ul>`,
+        },
+        {
+          title: "Dislikes",
+          content: `<div class="modal-kicker">02 / Dislikes</div><h2 id="modal-title">Dislikes</h2><ul class="fragment-list"><li>hot places</li><li>mood killers</li><li>false hope (can explain in chat jst ask me)</li><li>Narcissistic ppl</li><li>no communication</li><li>TIKALON (to an extent)</li></ul>`,
+        },
+        {
+          title: "Hobbies",
+          content: `<div class="modal-kicker">03 / Hobbies</div><h2 id="modal-title">Hobbies</h2><ul class="fragment-list"><li>sports</li><li>games</li><li>reading</li><li>doomscrolling</li><li>sleeping agen</li><li>studying (lowk)</li><li>overthinking (LMAO)</li></ul>`,
+        },
+        {
+          title: "Shows & Movies",
+          content: `<div class="modal-kicker">04 / Shows &amp; Movies</div><h2 id="modal-title">Shows &amp; Movies</h2><div class="image-grid poster-grid"><figure><img src="marvel.jpg" alt="AVENGERS"><figcaption>AVENGERS char basta marvel and if i feel the movie</figcaption></figure><figure><img src="rickandmorty.jpg" alt="Rick and Morty"><figcaption>Rick and Morty</figcaption></figure><figure><img src="alice.jpg" alt="Alice in Borderland"><figcaption>Alice in Borderland</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="cartoon.jpg" alt="Cartoons!"><figcaption>Cartoons!</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="doctorstranger.jpg" alt="KDrama (ex. Doctor Stranger)"><figcaption>KDrama (ex. Doctor Stranger)</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="moneyheist.jpg" alt="Money Heist"><figcaption>Money Heist</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="grown.jpg" alt="Grown Ups 1 &amp; 2"><figcaption>Grown Ups 1 &amp; 2</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="yourlie.jpg" alt="Your lie in April :((((((("><figcaption>Your lie in April :(((((((</figcaption></figure></div><p class="modal-note">in short any man lang basta i vibe with the movie / show</p>`,
+        },
+        {
+          title: "My Tracks",
+          content: `<div class="modal-kicker">05 / My Tracks</div><h2 id="modal-title">My Tracks</h2><div class="image-grid track-grid"><figure><img class="picture-placeholder" src="party.jpg" alt="currently into party songs (to hype me up typeshi)"><figcaption>currently into party songs (to hype me up typeshi)</figcaption></figure><figure><img class="picture-placeholder" src="whitegirl.jpg" alt="white girl music (sabrina, taylor, olivia)"><figcaption>white girl music (sabrina, taylor, olivia)</figcaption></figure><figure><img class="picture-placeholder" src="kpop.webp" alt="KPOP (twice, blackpink, newjeans, and etc..)"><figcaption>KPOP (twice, blackpink, newjeans, and etc..)</figcaption></figure><figure><img class="picture-placeholder" src="toolittle.png" alt="TOO LITTLE TOO LATE - laufey (UGHH)"><figcaption>TOO LITTLE TOO LATE - laufey (UGHH)</figcaption></figure><figure><img class="picture-placeholder" src="letdown.jpg" alt="Let Down (comfort song)"><figcaption>Let Down (comfort song)</figcaption></figure><figure><img class="picture-placeholder" src="about.png" alt="About You (comfort song pt.2)"><figcaption>About You (comfort song pt.2)</figcaption></figure><figure><img class="picture-placeholder" src="colorblind.jpg" alt="colorblind (nami di tingog ko mag kanta)"><figcaption>colorblind (nami di tingog ko mag kanta)</figcaption></figure></div><p class="modal-note">in short it varies man and you might have noticed sa playlist ko nga mostly sad songs? but frfr its not cuz im sad or anything i just vibe with the song frfr p.s i also love opm songs!</p>`,
+        },
+        {
+          title: "Foods",
+          content: `<div class="modal-kicker">06 / Foods</div><h2 id="modal-title">Foods</h2><div class="image-grid"><figure><img src="potato.jpg" alt="POTATOESSSSS"><figcaption>POTATOESSSSS</figcaption></figure><figure><img src="chicken.jpg" alt="Chicken Tenders"><figcaption>Chicken Tenders</figcaption></figure><figure><img class="picture-placeholder" src="boneless.webp" alt="Boneless Bangus"><figcaption>Boneless Bangus</figcaption></figure><figure><img class="picture-placeholder" src="calamares.jpg" alt="Calamares"><figcaption>Calamares</figcaption></figure><figure><img class="picture-placeholder" src="bicol.jpg" alt="BICOL EXPRESS"><figcaption>BICOL EXPRESS</figcaption></figure><figure><img class="picture-placeholder" src="bakareta.jpg" alt="Bakareta"><figcaption>Bakareta</figcaption></figure><figure><img class="picture-placeholder" src="steak.jpg" alt="STEAKKKK"><figcaption>STEAKKKK</figcaption></figure><figure><img class="picture-placeholder" src="redvelvet.jpg" alt="Red Velvet Cake"><figcaption>Red Velvet Cake</figcaption></figure><figure><img class="picture-placeholder" src="matcha.jpg" alt="MATCHAAAAA"><figcaption>MATCHAAAAA</figcaption></figure><figure><img class="picture-placeholder" src="fruits.jpg" alt="Fruits + veggies &lt;3"><figcaption>Fruits + veggies &lt;3</figcaption></figure></div><p class="modal-note">in short im not picky same simo! although when it comes to fish if damo bukog ma duwa2 ko HAHAHA</p>`,
+        },
+        {
+          title: "Places",
+          content: `<div class="modal-kicker">07 / Places</div><h2 id="modal-title">Places</h2><div class="image-grid"><figure><img class="picture-placeholder" src="japan.webp" alt="Japan (dream ko gid di mag go)"><figcaption>Japan (dream ko gid di mag go)</figcaption></figure><figure><img class="picture-placeholder" src="korea.webp" alt="Korea (self explanatory)"><figcaption>Korea (self explanatory)</figcaption></figure><figure><img class="picture-placeholder" src="europe.avif" alt="Europe (i love their style)"><figcaption>Europe (i love their style)</figcaption></figure><figure><img class="picture-placeholder" src="qatar.jpg" alt="Qatar (i rly wanna go there agen)"><figcaption>Qatar (i rly wanna go there agen)</figcaption></figure><figure><img class="picture-placeholder" src="canada.webp" alt="Canada"><figcaption>Canada</figcaption></figure></div>`,
+        },
+        {
+          title: "Fun Facts",
+          content: `<div class="modal-kicker">08 / Fun Facts</div><h2 id="modal-title">Fun Facts</h2><ul class="fragment-list"><li>i can function with no sleep</li><li>i almost went to TUP for college but sang gin hambalan ko si mama na ma kalbo ko gin cancel ya LMAOOOO (rotc)</li><li>youngest 4th year in lasalle rn</li><li>2 years old nag skwela nako because i rly wanted to join my brother sa tricycle niya to school LMFAO</li><li>i don't study more like i skim an hour or mins before quizzes / exam</li></ul>`,
+        },
+        {
+          title: "Manhwa!",
+          content: `<div class="modal-kicker">09 / Manhwa!</div><h2 id="modal-title">Manhwa!</h2><div class="image-grid poster-grid"><figure><img class="picture-placeholder poster-placeholder" src="lookism.avif" alt="Lookism"><figcaption>Lookism</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="tog.jpg" alt="Tower of God"><figcaption>Tower of God</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="god.png" alt="God of Highschool"><figcaption>God of Highschool</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="eleceed.webp" alt="Eleceed"><figcaption>Eleceed</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="pick.jpg" alt="Pick Me Up!"><figcaption>Pick Me Up!</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="fragrant.jpg" alt="Fragrant Flower Blooms with Dignity"><figcaption>Fragrant Flower Blooms with Dignity</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="spark.webp" alt="The Spark in your Eyes (highly recommended)"><figcaption>The Spark in your Eyes (highly recommended)</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="wind.webp" alt="WindBreaker"><figcaption>WindBreaker</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="onthe.jpg" alt="On the Way to Meet Mom"><figcaption>On the Way to Meet Mom</figcaption></figure><figure><img class="picture-placeholder poster-placeholder" src="sweet.jpg" alt="Sweet Home"><figcaption>Sweet Home</figcaption></figure></div><p class="modal-note">in short, i read a lot action, murim, fantasy, and reincarnation. but im open to other genres as well such as horror and romance.</p>`,
+        },
+        {
+          title: "Color",
+          content: `<div class="modal-kicker">10 / Color</div><h2 id="modal-title">Color</h2><div class="swatch-grid"><div class="swatch" style="background:#C8B6E2">Lilac</div><div class="swatch" style="background:#9DC3E6">Blue</div><div class="swatch" style="background:#F2B5D4">Pink</div><div class="swatch dark" style="background:#24212A">Black</div><div class="swatch" style="background:#FFFFFF">White</div><div class="swatch" style="background:#E5D3B3">Beige</div><div class="swatch" style="background:linear-gradient(135deg,#D8C8EE,#B8DDF2,#F5C4D8,#F6E7A8)">PASTEL COLORS</div></div>`,
+        },
+      ];
+      const grid = document.getElementById("card-grid");
+      const modal = document.getElementById("modal");
+      const modalContent = document.getElementById("modal-content");
+      const closeButton = document.getElementById("close-modal");
+      let lastFocused;
+      cards.forEach((card, index) => {
+        const button = document.createElement("button");
+        button.className = "card";
+        button.type = "button";
+        button.innerHTML = `<span class="card-number">${String(index + 1).padStart(2, "0")}</span><span class="card-title">${card.title}</span><span class="card-arrow" aria-hidden="true">↗</span>`;
+        button.addEventListener("click", () => openModal(card, button));
+        grid.appendChild(button);
+      });
+      function openModal(card, trigger) {
+        lastFocused = trigger;
+        modalContent.innerHTML = card.content.replaceAll("about:blank", "data:,");
+        modal.classList.add("is-open");
+        document.body.classList.add("modal-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        closeButton.focus();
+      }
+      function closeModal() {
+        modal.classList.remove("is-open");
+        document.body.classList.remove("modal-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastFocused) lastFocused.focus();
+      }
+      closeButton.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("is-open"))
+          closeModal();
+      });
+    </script>
+  </body>
+</html>s
